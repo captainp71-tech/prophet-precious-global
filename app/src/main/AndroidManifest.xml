@@ -1,3 +1,4 @@
+
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.prophetprecious.global">
@@ -7,8 +8,6 @@
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.WRITE_EXTERNAL_STORAGE" android:maxSdkVersion="28" />
     <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
-    <uses-permission android:name="android.permission.READ_MEDIA_IMAGES" />
-    <uses-permission android:name="android.permission.READ_MEDIA_VIDEO" />
     <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
     <uses-permission android:name="android.permission.VIBRATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -18,9 +17,7 @@
     <uses-feature android:name="android.hardware.camera.autofocus" android:required="false" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
     <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />
-    <uses-permission android:name="android.permission.MANAGE_EXTERNAL_STORAGE" />
 
-    <!-- Required for Android 11+ intent visibility -->
     <queries>
         <intent>
             <action android:name="android.intent.action.VIEW" />
@@ -61,9 +58,11 @@
         android:networkSecurityConfig="@xml/network_security_config"
         android:dataExtractionRules="@xml/data_extraction_rules"
         android:fullBackupContent="@xml/backup_rules">
-        
-        <meta-data android:name="privacy_policy_url" android:value="https://prophetprecious.com/privacy-policy" />
-        
+
+        <meta-data
+            android:name="privacy_policy_url"
+            android:value="https://prophetprecious.com/privacy-policy" />
+
         <activity
             android:name=".SplashActivity"
             android:theme="@style/SplashTheme"
@@ -73,7 +72,7 @@
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
         </activity>
-        
+
         <activity
             android:name=".MainActivity"
             android:launchMode="singleTop"
@@ -93,8 +92,7 @@
                 <data android:scheme="https" android:host="prophetprecious.com" />
             </intent-filter>
         </activity>
-        
-        
+
         <service
             android:name=".BPFirebaseMessagingService"
             android:exported="false">
@@ -102,9 +100,7 @@
                 <action android:name="com.google.firebase.MESSAGING_EVENT" />
             </intent-filter>
         </service>
-        
-        
-        
+
     </application>
 
 </manifest>
