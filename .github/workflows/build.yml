@@ -1,3 +1,4 @@
+
 name: Build Signed Android App
 
 on:
@@ -37,6 +38,8 @@ jobs:
 
       - name: Setup Android SDK
         uses: android-actions/setup-android@v3
+        with:
+          packages: 'platform-tools'
 
       - name: Install Android SDK packages
         shell: bash
@@ -60,12 +63,14 @@ jobs:
         run: |
           set -euo pipefail
           if [ -z "${ANDROID_KEYSTORE_BASE64:-}" ] || [ -z "${ANDROID_KEYSTORE_PASSWORD:-}" ] || [ -z "${ANDROID_KEY_ALIAS:-}" ] || [ -z "${ANDROID_KEY_PASSWORD:-}" ]; then
-            echo "Release signing secrets are missing. Add all four ANDROID_* secrets in GitHub repository Settings > Secrets and variables > Actions."
+            echo "Release signing secrets are missing."
             exit 1
           fi
+
           mkdir -p app
           printf '%s' "$ANDROID_KEYSTORE_BASE64" | base64 --decode > app/upload-key.jks
           test -s app/upload-key.jks
+
           echo "ANDROID_KEYSTORE_FILE=$GITHUB_WORKSPACE/app/upload-key.jks" >> "$GITHUB_ENV"
           echo "ANDROID_KEYSTORE_PASSWORD=$ANDROID_KEYSTORE_PASSWORD" >> "$GITHUB_ENV"
           echo "ANDROID_KEY_ALIAS=$ANDROID_KEY_ALIAS" >> "$GITHUB_ENV"
@@ -75,21 +80,29 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
+
           gradle :app:assembleRelease :app:bundleRelease --stacktrace --no-daemon
+
           mkdir -p dist
+
           APK_PATH="$(find app/build/outputs/apk/release -type f -name '*.apk' | head -n 1)"
           AAB_PATH="$(find app/build/outputs/bundle/release -type f -name '*.aab' | head -n 1)"
+
           test -n "$APK_PATH"
           test -n "$AAB_PATH"
+
           cp "$APK_PATH" "dist/${{ github.event.repository.name }}-signed-release.apk"
           cp "$AAB_PATH" "dist/${{ github.event.repository.name }}-signed-release.aab"
+
           rm -f app/upload-key.jks
 
       - name: Verify release APK signature
         shell: bash
         run: |
           set -euo pipefail
+
           APKSIGNER="$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)"
+
           "$APKSIGNER" verify --verbose "dist/${{ github.event.repository.name }}-signed-release.apk"
           "$APKSIGNER" verify --print-certs "dist/${{ github.event.repository.name }}-signed-release.apk"
 
