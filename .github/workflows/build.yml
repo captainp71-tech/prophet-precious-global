@@ -97,6 +97,17 @@ jobs:
 
           rm -f app/upload-key.jks
 
+      - name: Inspect merged release manifest
+        shell: bash
+        run: |
+          echo "Checking final merged Android manifest..."
+
+          find app/build/intermediates -type f -name "AndroidManifest.xml" | grep -E "merged_manifest|merged_manifests" || true
+
+          echo "Searching for restricted permissions..."
+
+          grep -R -n -E "READ_MEDIA_IMAGES|READ_MEDIA_VIDEO|MANAGE_EXTERNAL_STORAGE" app/build/intermediates/merged_manifest app/build/intermediates/merged_manifests 2>/dev/null || true
+
       - name: Verify release APK signature
         shell: bash
         run: |
